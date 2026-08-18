@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Autopilot — Job Application Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  :root {
+    --bg: #f6ece8;
+    --surface: #fbf3ee;
+    --surface-2: #f1e2dd;
+    --border: #e6d2cc;
+    --text: #33202c;
+    --muted: #8b7480;
+    --muted-2: #a8929c;
+    --plum: #5d1f3e;
+    --plum-2: #3c1128;
+    --violet: #7c5cd6;
+    --teal: #3f8f6b;
+    --teal-bg: #d7ecdf;
+    --amber: #a9702a;
+    --amber-bg: #f6e2c8;
+    --slate: #5d5a97;
+    --slate-bg: #dedcf0;
+    --red: #b04a44;
+    --linkedin: #0a66c2;
+    --linkedin-bg: #d7e8f7;
+    --indeed: #2557a7;
+    --indeed-bg: #dbe6f5;
+
+    --shadow-soft: 0 1px 0 rgba(255,255,255,0.85) inset, 0 10px 24px -14px rgba(80,35,60,0.45);
+    --shadow-raised: 0 1px 0 rgba(255,255,255,0.9) inset, 0 2px 3px rgba(255,255,255,0.6), 0 14px 30px -16px rgba(80,35,60,0.5);
+    --shadow-inset: inset 2px 2px 6px rgba(120,80,100,0.16), inset -2px -2px 5px rgba(255,255,255,0.85);
+    --shadow-btn: 0 1px 0 rgba(255,255,255,0.28) inset, 0 10px 20px -8px rgba(93,31,62,0.65);
+    --grad-card: linear-gradient(160deg, #fdf7f3, #f5e7e1);
+    --grad-plum: linear-gradient(160deg, #6c2549, #3c1128);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1100px 600px at 12% -8%, rgba(226,190,206,0.75) 0%, transparent 60%),
+      radial-gradient(900px 520px at 100% 8%, rgba(240,207,193,0.8) 0%, transparent 55%),
+      linear-gradient(160deg, #faf1ea, #eedbe0);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Manrope', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .display { font-family: 'Playfair Display', Georgia, serif; }
+  #root { position: relative; z-index: 1; }
+  .shell { max-width: 1400px; margin: 0 auto; padding: 28px 24px 80px; }
+
+  .card {
+    background: var(--grad-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-raised);
+  }
+  .inset {
+    background: #f4e7e2;
+    box-shadow: var(--shadow-inset);
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 22px; border-radius: 26px; margin-bottom: 22px; gap: 16px; flex-wrap: wrap;
+    background: var(--grad-card); border: 1px solid var(--border); box-shadow: var(--shadow-raised);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand a.home-link { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+  .brand-mark {
+    width: 48px; height: 48px; border-radius: 16px;
+    background: var(--grad-plum); color: #fdf3f7;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-btn); flex-shrink: 0;
+  }
+  .brand-mark svg { width: 23px; height: 23px; }
+  .brand h1 { font-family: 'Playfair Display', serif; font-size: 21px; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+  .brand .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  .status-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pill {
+    font-size: 11px; letter-spacing: 0.12em; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; background: #f4e7e2; box-shadow: var(--shadow-inset);
+    display: flex; align-items: center; gap: 8px; color: var(--muted); text-transform: uppercase;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--slate); }
+  .dot.on { background: var(--teal); box-shadow: 0 0 8px rgba(63,143,107,0.7); }
+  .dot.off { background: var(--red); }
+
+  button.primary {
+    font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 14px;
+    background: var(--grad-plum); color: #fdf3f7; border: 1px solid rgba(255,255,255,0.12);
+    padding: 13px 24px; border-radius: 16px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 9px;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: var(--shadow-btn);
+  }
+  button.primary:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,0.28) inset, 0 16px 28px -8px rgba(93,31,62,0.75); }
+  button.primary:disabled { opacity: 0.55; cursor: default; transform: none; }
+  button.ghost {
+    font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700;
+    background: var(--grad-card); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 15px; border-radius: 13px; cursor: pointer;
+    box-shadow: var(--shadow-soft); transition: transform 0.14s ease;
+  }
+  button.ghost:hover { transform: translateY(-1px); }
+
+  .layout { display: grid; grid-template-columns: 320px 1fr 360px; gap: 20px; align-items: start; }
+  @media (max-width: 1240px) { .layout { grid-template-columns: 320px 1fr; } }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--grad-card);
+    border: 1px solid var(--border); border-radius: 26px; padding: 24px;
+    box-shadow: var(--shadow-raised);
+  }
+  .panel h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+  .panel h2 .num {
+    width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0;
+    background: var(--grad-plum); color: #fdf3f7; box-shadow: var(--shadow-btn);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+  }
+  .panel h2 .htxt { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; }
+  .panel h2 .hsub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; font-family: 'Manrope', sans-serif; }
+
+  label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 7px; margin-top: 16px; }
+  label:first-child { margin-top: 0; }
+  input[type=text], input[type=number], input[type=file], textarea {
+    width: 100%; background: #f4e7e2; border: 1px solid rgba(255,255,255,0.5); color: var(--text);
+    border-radius: 14px; padding: 11px 14px; font-family: 'Manrope', sans-serif; font-size: 13px;
+    font-weight: 500; outline: none; box-shadow: var(--shadow-inset);
+  }
+  input:focus, textarea:focus { box-shadow: var(--shadow-inset), 0 0 0 3px rgba(124,92,214,0.18); }
+  textarea { resize: vertical; min-height: 92px; line-height: 1.55; }
+  .checkrow { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .checkrow input { width: 19px; height: 19px; accent-color: var(--plum); border-radius: 6px; }
+  .checkrow label { margin: 0; font-size: 14px; color: var(--text); font-weight: 700; }
+
+  .search-row { display: flex; gap: 10px; margin-top: 16px; }
+  .search-row input { flex: 1; }
+
+  .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  @media (max-width: 760px) { .stat-strip { grid-template-columns: 1fr; } }
+  .stat {
+    background: var(--grad-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px;
+    box-shadow: var(--shadow-raised); display: flex; align-items: center; gap: 16px;
+  }
+  .stat .ico {
+    width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; box-shadow: var(--shadow-soft); flex-shrink: 0;
+  }
+  .stat .n { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 800; line-height: 1; }
+  .stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 5px; font-weight: 700; }
+  .stat.apply .ico { background: var(--teal-bg); color: var(--teal); }
+  .stat.apply .n { color: var(--teal); }
+  .stat.flag .ico { background: var(--amber-bg); color: var(--amber); }
+  .stat.flag .n { color: var(--amber); }
+  .stat.skip .ico { background: var(--slate-bg); color: var(--slate); }
+  .stat.skip .n { color: var(--slate); }
+
+  .job-card {
+    border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 16px;
+    background: var(--grad-card); box-shadow: var(--shadow-raised);
+  }
+  .job-card.APPLY { border-left: 4px solid var(--teal); }
+  .job-card.FLAG { border-left: 4px solid var(--amber); }
+  .job-card.SKIP { border-left: 4px solid var(--slate); }
+  .job-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .job-ident { display: flex; align-items: flex-start; gap: 14px; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+    background: #f4e7e2; box-shadow: var(--shadow-inset);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 800;
+  }
+  .job-title { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; margin: 0 0 3px; }
+  .job-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin: 0; }
+  .badge {
+    font-size: 11px; letter-spacing: 0.08em; padding: 7px 16px; border-radius: 999px;
+    white-space: nowrap; text-transform: uppercase; font-weight: 800; box-shadow: var(--shadow-soft);
+  }
+  .badge.APPLY { background: var(--teal-bg); color: var(--teal); }
+  .badge.SKIP { background: var(--slate-bg); color: var(--slate); }
+  .badge.FLAG { background: var(--amber-bg); color: var(--amber); }
+
+  .source-badge {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 8px; background: var(--slate-bg); color: var(--slate);
+    display: inline-block; margin-top: 8px;
+  }
+
+  .score-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .score-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .score-bar { flex: 1; height: 10px; border-radius: 999px; background: #f0e0da; overflow: hidden; box-shadow: var(--shadow-inset); }
+  .score-bar > div { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+  .score-num { font-size: 15px; font-weight: 800; width: 62px; text-align: right; }
+  .score-num span { font-size: 11px; font-weight: 500; color: var(--muted); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 10px;
+    background: var(--grad-card); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-soft);
+  }
+  .chip.missing { background: #efe2de; color: var(--muted); box-shadow: none; }
+
+  .reason { font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.55; font-weight: 500; }
+
+  .card-actions { display: flex; gap: 9px; margin-top: 16px; flex-wrap: wrap; }
+  .card-actions button {
+    font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 700;
+    background: var(--grad-card); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 15px; border-radius: 13px; cursor: pointer; box-shadow: var(--shadow-soft);
+    transition: transform 0.14s ease;
+  }
+  .card-actions button:hover { transform: translateY(-1px); }
+  .card-actions button.linkedin { background: var(--linkedin-bg); color: var(--linkedin); border-color: transparent; }
+  .card-actions button.indeed { background: var(--indeed-bg); color: var(--indeed); border-color: transparent; }
+
+  .cover-letter {
+    margin-top: 14px; background: #f4e7e2; border-radius: 16px; box-shadow: var(--shadow-inset);
+    padding: 16px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; color: var(--text); font-weight: 500;
+  }
+
+  .log-panel {
+    background: var(--grad-plum); border: 1px solid rgba(255,255,255,0.14); border-radius: 26px;
+    padding: 24px; color: #f7e9f0; box-shadow: var(--shadow-raised);
+  }
+  .log-panel h2 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 18px; }
+  .log-panel h2 .left { display: flex; align-items: center; gap: 12px; }
+  .log-panel h2 .num {
+    width: 34px; height: 34px; border-radius: 12px; background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+  }
+  .log-panel h2 .htxt { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; }
+  .live { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; opacity: 0.85; display: flex; align-items: center; gap: 7px; }
+  .live .d { width: 8px; height: 8px; border-radius: 50%; background: #7fdcae; box-shadow: 0 0 8px #7fdcae; }
+  .log-feed { height: 360px; overflow-y: auto; display: flex; flex-direction: column-reverse; gap: 11px; }
+  .log-line { font-size: 11.5px; line-height: 1.55; display: flex; gap: 10px; }
+  .log-line .actor {
+    flex-shrink: 0; background: rgba(255,255,255,0.15); border-radius: 7px; padding: 2px 8px;
+    font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px;
+  }
+  .log-line .detail { opacity: 0.82; font-weight: 500; }
+  .log-empty { font-size: 12px; opacity: 0.72; line-height: 1.6; font-weight: 500; }
+
+  .tracker-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0;
+    border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .tracker-row:last-child { border-bottom: none; }
+  .tracker-left { display: flex; align-items: center; gap: 12px; }
+  .tracker-logo {
+    width: 38px; height: 38px; border-radius: 12px; background: #f4e7e2; box-shadow: var(--shadow-inset);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 800;
+  }
+  .tracker-title { font-weight: 800; font-size: 13px; }
+  .tracker-meta { color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 600; }
+  .tracker-score { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .tracker-empty { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .empty-state {
+    text-align: center; padding: 64px 20px; color: var(--muted); font-size: 13.5px; font-weight: 600;
+    border: 1px dashed #d9c0ba; border-radius: 20px;
+  }
+  .empty-state .big { font-size: 30px; margin-bottom: 12px; }
+  .empty-state .mono { font-weight: 800; color: var(--text); }
+
+  .skills-hint { font-size: 11px; color: var(--muted-2); margin-top: 7px; font-weight: 600; line-height: 1.5; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(140,100,120,0.35); border-radius: 8px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// Point this at your deployed backend if not running locally.
+const API_BASE = window.AUTOPILOT_API_BASE || "http://localhost:8080";
+
+async function api(path, opts) {
+  const res = await fetch(API_BASE + path, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Request failed (${res.status})`);
+  }
+  return res.json();
+}
+
+async function uploadResumeFile(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await fetch(API_BASE + "/api/resume/upload", { method: "POST", body: formData });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Upload failed (${res.status})`);
+  }
+  return res.json();
+}
+
+function scoreColor(score) {
+  if (score >= 75) return "var(--teal)";
+  if (score >= 50) return "var(--amber)";
+  return "var(--slate)";
+}
+
+function decisionClass(decision) {
+  if (decision === "APPLY") return "APPLY";
+  if (decision === "SKIP") return "SKIP";
+  return "FLAG";
+}
+
+// Builds legitimate search-page deep links (never scrapes) for platforms
+// that don't offer a free public job-search API.
+function externalSearchLinks(job) {
+  const q = encodeURIComponent(`${job.title || ""} ${job.company || ""}`.trim());
+  return {
+    linkedin: `https://www.linkedin.com/jobs/search/?keywords=${q}`,
+    indeed: `https://www.indeed.com/jobs?q=${q}`,
+  };
+}
+
+function ResumePanel({ resume, setResume, onSave, saving }) {
+  const [skillsText, setSkillsText] = useState((resume.skills || []).join(", "));
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
+  const [uploadedName, setUploadedName] = useState(null);
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    setSkillsText((resume.skills || []).join(", "));
+  }, [resume.skills]);
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const parsed = await uploadResumeFile(file);
+      const merged = Array.from(new Set([...(resume.skills || []), ...(parsed.skills || [])]));
+      setResume({ ...resume, skills: merged, experience: parsed.experience || resume.experience });
+      setUploadedName(file.name);
+    } catch (err) {
+      setUploadError(err.message);
+    }
+    setUploading(false);
+    e.target.value = "";
+  };
+
+  return (
+    <div className="panel">
+      <h2>
+        <span className="num">01</span>
+        <span>
+          <div className="htxt">Resume &amp; Preferences</div>
+          <div className="hsub">Set your profile for smarter matches</div>
+        </span>
+      </h2>
+
+      <label>Upload resume</label>
+      <input ref={fileInputRef} type="file" accept=".pdf,.docx,.txt" onChange={handleFileChange} />
+      <div className="skills-hint">
+        {uploading ? "Parsing resume…" : "PDF, DOCX, or TXT. Skills and experience below will be pre-filled — review and edit before saving."}
+      </div>
+      {uploadedName && !uploading && !uploadError && (
+        <div className="skills-hint" style={{ color: "var(--teal)" }}>✓ Parsed {uploadedName}</div>
+      )}
+      {uploadError && (
+        <div className="skills-hint" style={{ color: "var(--red)" }}>{uploadError}</div>
+      )}
+
+      <label>Name</label>
+      <input type="text" value={resume.name || ""} onChange={e => setResume({ ...resume, name: e.target.value })} placeholder="Jordan Rivera" />
+
+      <label>Skills</label>
+      <input type="text" value={skillsText}
+        onChange={e => setSkillsText(e.target.value)}
+        onBlur={() => setResume({ ...resume, skills: skillsText.split(",").map(s => s.trim()).filter(Boolean) })}
+        placeholder="React, JavaScript, REST APIs" />
+      <div className="skills-hint">Comma-separated. Used to match against job requirements.</div>
+
+      <label>Experience summary</label>
+      <textarea value={resume.experience || ""} onChange={e => setResume({ ...resume, experience: e.target.value })}
+        placeholder="2 years building React dashboards at a Series A startup..." />
+
+      <label>Minimum salary ($)</label>
+      <input type="number" value={resume.preferences?.min_salary || ""}
+        onChange={e => setResume({ ...resume, preferences: { ...resume.preferences, min_salary: Number(e.target.value) || undefined } })}
+        placeholder="60000" />
+
+      <div className="checkrow">
+        <input type="checkbox" id="remote_only" checked={!!resume.preferences?.remote_only}
+          onChange={e => setResume({ ...resume, preferences: { ...resume.preferences, remote_only: e.target.checked } })} />
+        <label htmlFor="remote_only">Remote only</label>
+      </div>
+
+      <button className="primary" style={{ width: "100%", justifyContent: "center", marginTop: 22, padding: "15px 20px", borderRadius: 18 }}
+        onClick={onSave} disabled={saving}>
+        <svg viewBox="0 0 24 24" fill="none" style={{ width: 17, height: 17 }}><path d="M5 4h11l3 3v13H5V4zm3 0v6h8V4M8 20v-6h8v6" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>
+        {saving ? "Saving…" : "Save profile"}
+      </button>
+    </div>
+  );
+}
+
+function JobCard({ item, onFeedback }) {
+  const [showLetter, setShowLetter] = useState(false);
+  const { job, match, decision, cover_letter } = item;
+  const links = externalSearchLinks(job);
+  return (
+    <div className={`job-card ${decisionClass(decision)}`}>
+      <div className="job-card-top">
+        <div className="job-ident">
+          <div className="logo">{String(job.company || "?").charAt(0)}</div>
+          <div>
+            <p className="job-title">{job.title}</p>
+            <p className="job-sub">{job.company} · {job.location}{job.remote ? " · Remote" : ""}</p>
+            {job.source_label && <span className="source-badge">via {job.source_label}</span>}
+          </div>
+        </div>
+        <span className={`badge ${decisionClass(decision)}`}>{decision}</span>
+      </div>
+
+      <div className="score-row">
+        <span className="score-label">Match Score</span>
+        <div className="score-bar"><div style={{ width: `${match.score}%`, background: scoreColor(match.score) }} /></div>
+        <span className="score-num">{match.score}<span>/100</span></span>
+      </div>
+
+      {match.matched_skills?.length > 0 && (
+        <div className="chips">
+          {match.matched_skills.map(s => <span key={s} className="chip">{s}</span>)}
+          {match.missing_skills?.slice(0, 3).map(s => <span key={s} className="chip missing">− {s}</span>)}
+        </div>
+      )}
+
+      <p className="reason">{match.reason}</p>
+
+      <div className="card-actions">
+        {cover_letter && (
+          <button onClick={() => setShowLetter(v => !v)}>{showLetter ? "Hide cover letter" : "View cover letter"}</button>
+        )}
+        {job.url && <button onClick={() => window.open(job.url, "_blank")}>Open posting ↗</button>}
+        <button className="linkedin" onClick={() => window.open(links.linkedin, "_blank")}>Search on LinkedIn ↗</button>
+        <button className="indeed" onClick={() => window.open(links.indeed, "_blank")}>Search on Indeed ↗</button>
+        <button onClick={() => onFeedback(job, "applied")}>Mark applied</button>
+        <button onClick={() => onFeedback(job, "reject")}>Not relevant</button>
+      </div>
+
+      {showLetter && cover_letter && <div className="cover-letter">{cover_letter}</div>}
+    </div>
+  );
+}
+
+function ActivityLog({ activity }) {
+  return (
+    <div className="log-panel">
+      <h2>
+        <span className="left">
+          <span className="num">03</span>
+          <span className="htxt">Agent Activity Log</span>
+        </span>
+        <span className="live"><span className="d"></span> Live</span>
+      </h2>
+      <div className="log-feed">
+        {activity.length === 0 && <div className="log-empty">No activity yet. Run the agent to see tool calls, decisions, and memory writes stream in here.</div>}
+        {activity.map(e => (
+          <div className="log-line" key={e.id}>
+            <span className="actor">{e.actor}</span>
+            <span className="detail">{e.action} — {e.detail}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Tracker({ applications }) {
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2>
+        <span className="num">04</span>
+        <span><div className="htxt">Application Tracker</div></span>
+      </h2>
+      {applications.length === 0 && <div className="tracker-empty">Nothing tracked yet.</div>}
+      {applications.slice(0, 8).map(a => (
+        <div className="tracker-row" key={a.job_id}>
+          <div className="tracker-left">
+            <div className="tracker-logo">{String(a.company || "?").charAt(0)}</div>
+            <div>
+              <div className="tracker-title">{a.title}</div>
+              <div className="tracker-meta">{a.company} · {a.status}</div>
+            </div>
+          </div>
+          <span className={`badge ${decisionClass(a.status === "APPLY" ? "APPLY" : a.status)}`} style={{ fontSize: 10, padding: "5px 12px" }}>
+            {a.status}
+          </span>
+          <span className="tracker-score">{a.score}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  const [resume, setResume] = useState({ name: "", skills: [], experience: "", preferences: {} });
+  const [saving, setSaving] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [applications, setApplications] = useState([]);
+  const [activity, setActivity] = useState([]);
+  const [online, setOnline] = useState(null);
+  const [error, setError] = useState(null);
+  const pollRef = useRef(null);
+
+  const refreshAll = useCallback(async () => {
+    try {
+      const [{ applications: apps }, { activity: log }] = await Promise.all([
+        api("/api/applications"),
+        api("/api/activity-log?limit=100"),
+      ]);
+      setApplications(apps);
+      setActivity(log);
+    } catch (e) { /* backend not reachable yet */ }
+  }, []);
+
+  useEffect(() => {
+    api("/api/health").then(() => setOnline(true)).catch(() => setOnline(false));
+    api("/api/resume").then(r => { if (r.resume) setResume(r.resume); }).catch(() => {});
+    refreshAll();
+    pollRef.current = setInterval(refreshAll, 4000);
+    return () => clearInterval(pollRef.current);
+  }, [refreshAll]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await api("/api/resume", { method: "POST", body: JSON.stringify(resume) });
+    } catch (e) { setError(e.message); }
+    setSaving(false);
+  };
+
+  const handleRun = async () => {
+    setRunning(true);
+    setError(null);
+    try {
+      const r = await api("/api/run", { method: "POST", body: JSON.stringify({ limit: 10, query: query || undefined }) });
+      setResults(r.results || []);
+      await refreshAll();
+    } catch (e) { setError(e.message); }
+    setRunning(false);
+  };
+
+  const handleFeedback = async (job, action) => {
+    try {
+      await api("/api/feedback", {
+        method: "POST",
+        body: JSON.stringify({ jobId: job.id, company: job.company, action, reason: "user action from dashboard" }),
+      });
+      await refreshAll();
+    } catch (e) { setError(e.message); }
+  };
+
+  const counts = results.reduce((acc, r) => {
+    if (r.decision === "APPLY") acc.apply++;
+    else if (r.decision === "SKIP") acc.skip++;
+    else acc.flag++;
+    return acc;
+  }, { apply: 0, skip: 0, flag: 0 });
+
+  return (
+    <div className="shell">
+      <header className="top">
+        <a className="home-link" href="home.html">
+          <div className="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7l9 5 9-5-9-5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>
+          </div>
+          <div className="brand">
+            <div>
+              <h1>Job-Application Autopilot</h1>
+              <div className="sub">All Things Agentic · Taskmaster Track</div>
+            </div>
+          </div>
+        </a>
+        <div className="status-row">
+          <span className="pill"><span className={`dot ${online === null ? "" : online ? "on" : "off"}`}></span>
+            {online === null ? "checking backend…" : online ? "backend online" : "backend offline"}
+          </span>
+          <button className="primary" onClick={handleRun} disabled={running || !online}>
+            {running ? "Running agent…" : "▶ Run agent now"}
+          </button>
+        </div>
+      </header>
+
+      {error && <div className="panel" style={{ borderColor: "var(--red)", marginBottom: 18, color: "var(--red)", fontSize: 13, fontWeight: 700 }}>{error}</div>}
+
+      {!online && (
+        <div className="empty-state" style={{ marginBottom: 22 }}>
+          <div className="big">◌</div>
+          Can't reach the backend at <span className="mono">{API_BASE}</span>.<br/>
+          Start it with <span className="mono">python server.py</span> from the project root, then reload this page.
+        </div>
+      )}
+
+      <div className="stat-strip">
+        <div className="stat apply">
+          <div className="ico">✓</div>
+          <div><div className="n">{counts.apply}</div><div className="l">Apply</div></div>
+        </div>
+        <div className="stat flag">
+          <div className="ico">⚑</div>
+          <div><div className="n">{counts.flag}</div><div className="l">Flag for review</div></div>
+        </div>
+        <div className="stat skip">
+          <div className="ico">✕</div>
+          <div><div className="n">{counts.skip}</div><div className="l">Skip</div></div>
+        </div>
+      </div>
+
+      <div className="layout">
+        <ResumePanel resume={resume} setResume={setResume} onSave={handleSave} saving={saving} />
+
+        <div className="panel">
+          <h2>
+            <span className="num">02</span>
+            <span>
+              <div className="htxt">Job Feed &amp; Decisions</div>
+              <div className="hsub">Sourced from Remotive, RemoteOK &amp; Arbeitnow · searchable on LinkedIn &amp; Indeed</div>
+            </span>
+          </h2>
+
+          <div className="search-row">
+            <input type="text" value={query} onChange={e => setQuery(e.target.value)}
+              placeholder="Optional: narrow the search, e.g. &quot;frontend developer&quot;" />
+            <button className="ghost" onClick={handleRun} disabled={running || !online}>Search</button>
+          </div>
+
+          {results.length === 0 && (
+            <div className="empty-state" style={{ marginTop: 16 }}>
+              <div className="big">✦</div>
+              Save your profile, then run the agent to fetch, score, and decide on live postings.
+            </div>
+          )}
+          {results.map(item => <JobCard key={item.job.id} item={item} onFeedback={handleFeedback} />)}
+        </div>
+
+        <div>
+          <ActivityLog activity={activity} />
+          <Tracker applications={applications} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

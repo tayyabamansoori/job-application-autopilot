@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+agent/data/autopilot.db
+.env
+.DS_Store
+node_modules/
